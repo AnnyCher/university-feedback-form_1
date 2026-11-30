@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ОВЕС — форма обратной связи</title>
+  <meta name="description" content="ОВЕС — единая система обращений студентов с отправкой в Telegram">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/script.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <section class="contact-card" aria-labelledby="contact-title">
+      <div class="contact-card__intro">
+        <p class="eyebrow">Облачный портал университета</p>
+        <h1 id="contact-title">ОВЕС</h1>
+        <p class="system-name">Единая система обращений студентов</p>
+        <p class="student-info">
+          Выполнила: <strong>Муратова Ульяна</strong>, группа <strong>4-МД-5</strong>
+        </p>
+        <p>Заполните поля — сообщение будет проверено и передано администратору сайта.</p>
+
+        <ul class="advantages">
+          <li>Проверка данных в браузере и на сервере</li>
+          <li>Безопасное хранение токена Telegram</li>
+          <li>Публикация по внешнему HTTPS-адресу</li>
+        </ul>
+      </div>
+
+      <form id="contact-form" class="contact-form" novalidate>
+        <div class="field">
+          <label for="name">Имя <span aria-hidden="true">*</span></label>
+          <input id="name" name="name" type="text" minlength="2" maxlength="60"
+                 autocomplete="name" placeholder="Иван Иванов" required>
+          <small>От 2 до 60 символов.</small>
+        </div>
+
+        <div class="field">
+          <label for="group">Номер группы <span aria-hidden="true">*</span></label>
+          <input id="group" name="group" type="text" minlength="5" maxlength="20"
+                 autocomplete="off" placeholder="4-МД-5" required
+                 pattern="\d{1,2}-[A-Za-zА-Яа-яЁё]{1,10}-\d{1,3}"
+                 title="Формат: курс-специальность-номер, например 4-МД-5">
+          <small>Формат: курс-специальность-номер, например 4-МД-5.</small>
+        </div>
+
+        <div class="field">
+          <label for="email">Электронная почта <span aria-hidden="true">*</span></label>
+          <input id="email" name="email" type="email" maxlength="120"
+                 autocomplete="email" placeholder="student@example.com" required>
+        </div>
+
+        <div class="field">
+          <label for="phone">Телефон</label>
+          <input id="phone" name="phone" type="tel" maxlength="25"
+                 autocomplete="tel" placeholder="+7 900 000-00-00"
+                 pattern="[0-9+() -]{7,25}">
+          <small>Необязательное поле.</small>
+        </div>
+
+        <div class="field">
+          <label for="topic">Тема обращения <span aria-hidden="true">*</span></label>
+          <select id="topic" name="topic" required>
+            <option value="" disabled selected>Выберите тему обращения</option>
+            <option value="Учебный вопрос">Учебный вопрос</option>
+            <option value="Техническая проблема">Техническая проблема</option>
+            <option value="Другое">Другое</option>
+          </select>
+          <small>Выберите один из предложенных вариантов.</small>
+        </div>
+
+        <div class="field">
+          <div class="field__label-row">
+            <label for="message">Сообщение <span aria-hidden="true">*</span></label>
+            <span id="message-counter">0 / 1500</span>
+          </div>
+          <textarea id="message" name="message" rows="6" minlength="10" maxlength="1500"
+                    placeholder="Опишите ваш вопрос..." required></textarea>
+          <small>Не менее 10 символов.</small>
+        </div>
+
+        <div class="honeypot" aria-hidden="true">
+          <label for="website">Сайт</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <label class="consent">
+          <input id="consent" name="consent" type="checkbox" required>
+          <span>Я согласен на обработку данных для ответа на обращение.</span>
+        </label>
+
+        <button id="submit-button" type="submit">
+          <span class="button-text">Отправить сообщение</span>
+          <span class="button-loader" hidden>Отправка…</span>
+        </button>
+
+        <div id="form-status" class="form-status" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

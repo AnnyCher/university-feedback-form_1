@@ -1,0 +1,107 @@
+const form = document.querySelector("#contact-form");
+const messageField = document.querySelector("#message");
+const messageCounter = document.querySelector("#message-counter");
+const submitButton = document.querySelector("#submit-button");
+const buttonText = submitButton.querySelector(".button-text");
+const buttonLoader = submitButton.querySelector(".button-loader");
+const statusBox = document.querySelector("#form-status");
+
+const RESEND_DELAY_SECONDS = 30;
+const SUBMIT_BUTTON_DEFAULT_TEXT = "Отправить сообщение";
+let cooldownInterval = null;
+
+function showStatus(message, type) {
+  statusBox.textContent = message;
+  statusBox.className = `form-status is-visible is-${type}`;
+}
+
+function setLoading(isLoading) {
+  submitButton.disabled = isLoading;
+  buttonText.hidden = isLoading;
+  buttonLoader.hidden = !isLoading;
+}
+
+// Ограничение частоты отправки: после успешной отправки кнопка
+// блокируется на 30 секунд, на ней идёт обратный отсчёт.
+function startCooldown(seconds) {
+  let remaining = seconds;
+
+  const render = () => {
+    buttonText.textContent = remaining > 0
+      ? `Отправлено. Повтор через ${remaining} с`
+      : SUBMIT_BUTTON_DEFAULT_TEXT;
+  };
+
+  render();
+
+  cooldownInterval = setInterval(() => {
+    remaining -= 1;
+    if (remaining <= 0) {
+      clearInterval(cooldownInterval);
+      cooldownInterval = null;
+      submitButton.disabled = false;
+      buttonLoader.hidden = true;
+      buttonText.hidden = false;
+    }
+    render();
+  }, 1000);
+}
+
+messageField.addEventListener("input", () => {
+  messageCounter.textContent = `${messageField.value.length} / 1500`;
+});
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  statusBox.className = "form-status";
+  statusBox.textContent = "";
+
+  if (!form.checkValidity()) {
+    form.reportValidity();
+    showStatus("Проверьте обязательные поля и формат введённых данных.", "error");
+    return;
+  }
+
+  const formData = new FormData(form);
+  const payload = {
+    name: formData.get("name"),
+    group: formData.get("group"),
+    email: formData.get("email"),
+    phone: formData.get("phone"),
+    topic: formData.get("topic"),
+    message: formData.get("message"),
+    website: formData.get("website"),
+    consent: formData.get("consent") === "on"
+  };
+
+  setLoading(true);
+
+  try {
+    const response = await fetch("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(result.error || "Сервис временно недоступен.");
+    }
+
+    form.reset();
+    messageCounter.textContent = "0 / 1500";
+    showStatus(result.message || "Сообщение успешно отправлено.", "success");
+    startCooldown(RESEND_DELAY_SECONDS);
+  } catch (error) {
+    showStatus(error.message || "Не удалось отправить сообщение.", "error");
+  } finally {
+    // Во время отсчёта кнопка уже заблокирована — не снимаем блокировку.
+    if (!cooldownInterval) {
+      setLoading(false);
+    } else {
+      buttonLoader.hidden = true;
+      buttonText.hidden = false;
+    }
+  }
+});
